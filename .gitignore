@@ -7,6 +7,12 @@ _site/
 .jekyll-cache/
 .jekyll-metadata
 
+.idea/
+target/
+.DS_Store
+*.iml
+.vscode/
+
 # Additional Ruby/bundler ignore for when you run: bundle install
 /vendor
 
