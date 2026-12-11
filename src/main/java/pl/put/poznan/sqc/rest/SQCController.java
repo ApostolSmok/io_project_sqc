@@ -1,52 +1,35 @@
 package pl.put.poznan.sqc.rest;
-import java.util.Arrays;
+
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import pl.put.poznan.sqc.logic.SQC;
-
+import pl.put.poznan.sqc.logic.LicznikKrokow;
+import pl.put.poznan.sqc.logic.Scenariusz;
 
 @RestController
-@RequestMapping("/{text}")
+@RequestMapping("/api")
 public class SQCController {
 
     private static final Logger logger = LoggerFactory.getLogger(SQCController.class);
 
-    @RequestMapping(method = RequestMethod.GET, produces = "application/json")
-    public String get(@PathVariable String text,
-                              @RequestParam(value="transforms", defaultValue="upper,escape") String[] transforms) {
+    @PostMapping(value = "/kroki/liczba", consumes = "application/json", produces = "application/json")
+    public Map<String, Integer> policzKroki(@RequestBody Scenariusz scenariusz) {
+        logger.info("POST /api/kroki/liczba - analiza scenariusza: {}", scenariusz.getTytul());
+        logger.debug("Liczba glownych krokow na wejsciu: {}", scenariusz.getKroki().size());
 
-        // log the parameters
-        logger.debug(text);
-        logger.debug(Arrays.toString(transforms));
+        LicznikKrokow licznik = new LicznikKrokow();
+        scenariusz.akceptuj(licznik);
 
-        // perform the transformation, you should run your logic here, below is just a silly example
-        SQC transformer = new SQC(transforms);
-        return transformer.transform(text);
+        int wynik = licznik.getLiczbaKrokow();
+        logger.info("Zakonczono liczenie krokow. Wynik: {}", wynik);
+        logger.debug("Zwracany JSON: liczbaKrokow={}", wynik);
+
+        return Map.of("liczbaKrokow", wynik);
     }
-
-    @RequestMapping(method = RequestMethod.POST, produces = "application/json")
-    public String post(@PathVariable String text,
-                      @RequestBody String[] transforms) {
-
-        // log the parameters
-        logger.debug(text);
-        logger.debug(Arrays.toString(transforms));
-
-        // perform the transformation, you should run your logic here, below is just a silly example
-        SQC transformer = new SQC(transforms);
-        return transformer.transform(text);
-    }
-
-
-
 }
-
-

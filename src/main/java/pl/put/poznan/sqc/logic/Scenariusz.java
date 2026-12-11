@@ -1,6 +1,10 @@
 package pl.put.poznan.sqc.logic;
 
+import java.util.Collections;
 import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class Scenariusz {
     private final String tytul;
@@ -8,12 +12,15 @@ public class Scenariusz {
     private final String aktorSystemowy;
     private final List<Krok> kroki;
 
-    public Scenariusz(String tytul, List<String> aktorzy,
-                      String aktorSystemowy, List<Krok> kroki) {
+    @JsonCreator
+    public Scenariusz(@JsonProperty("tytul") String tytul,
+                      @JsonProperty("aktorzy") List<String> aktorzy,
+                      @JsonProperty("aktorSystemowy") String aktorSystemowy,
+                      @JsonProperty("kroki") List<Krok> kroki) {
         this.tytul = tytul;
-        this.aktorzy = aktorzy;
+        this.aktorzy = aktorzy != null ? aktorzy : Collections.emptyList();
         this.aktorSystemowy = aktorSystemowy;
-        this.kroki = kroki;
+        this.kroki = kroki != null ? kroki : Collections.emptyList();
     }
 
     public String getTytul() {
