@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 import pl.put.poznan.sqc.logic.LicznikKrokow;
 import pl.put.poznan.sqc.logic.Scenariusz;
 
+import java.util.List;
+import pl.put.poznan.sqc.logic.WykrywaczKrokowBezAktora;
+
 @RestController
 @RequestMapping("/api")
 public class SQCController {
@@ -31,5 +34,37 @@ public class SQCController {
         logger.debug("Zwracany JSON: liczbaKrokow={}", wynik);
 
         return Map.of("liczbaKrokow", wynik);
+    }
+
+        /**
+     * Wykrywa kroki scenariusza, które nie rozpoczynają się
+     * od nazwy aktora, z uwzględnieniem wszystkich podkroków.
+     *
+     * @param scenariusz scenariusz przekazany w formacie JSON
+     * @return lista kroków nierozpoczynających się od aktora
+     */
+    @PostMapping(value = "/kroki/bez-aktora",
+            consumes = "application/json",
+            produces = "application/json")
+    public List<String> znajdzKrokiBezAktora(
+            @RequestBody Scenariusz scenariusz) {
+
+        logger.info("POST /api/kroki/bez-aktora - analiza scenariusza: {}",
+                scenariusz.getTytul());
+
+        logger.debug("Liczba glownych krokow na wejsciu: {}",
+                scenariusz.getKroki().size());
+
+        WykrywaczKrokowBezAktora wykrywacz =
+                new WykrywaczKrokowBezAktora();
+
+        scenariusz.akceptuj(wykrywacz);
+
+        List<String> wynik = wykrywacz.getKrokiBezAktora();
+
+        logger.info("Liczba wykrytych krokow bez aktora: {}",
+                wynik.size());
+
+        return wynik;
     }
 }
