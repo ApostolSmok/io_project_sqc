@@ -6,7 +6,7 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-public class Scenariusz {
+public class Scenariusz implements Visitable {
     private final String tytul;
     private final List<String> aktorzy;
     private final String aktorSystemowy;
@@ -39,6 +39,7 @@ public class Scenariusz {
         return kroki;
     }
 
+    @Override
     public void akceptuj(Wizytator wizytator) {
         wizytator.odwiedz(this);
     }

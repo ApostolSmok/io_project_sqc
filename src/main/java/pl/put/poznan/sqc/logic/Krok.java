@@ -6,7 +6,7 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-public class Krok {
+public class Krok implements Visitable {
     private final String tekst;
     private final List<Krok> podkroki;
 
@@ -25,6 +25,7 @@ public class Krok {
         return podkroki;
     }
 
+    @Override
     public void akceptuj(Wizytator wizytator) {
         wizytator.odwiedz(this);
     }
