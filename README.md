@@ -8,4 +8,4 @@ Artsiom Zhuk 163758, Artsem Kisel 164828, Raman Tsimashevich 163731
 
 ## Diagram klas UML
 
-![Diagram klas](docs/diagram-klas.png)
+![Diagram klas](docs/UML.png)
