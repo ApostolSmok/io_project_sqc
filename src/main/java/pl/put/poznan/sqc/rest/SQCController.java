@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import pl.put.poznan.sqc.logic.LicznikKrokow;
+import pl.put.poznan.sqc.logic.LicznikKrokowZeSlowamiKluczowymi;
 import pl.put.poznan.sqc.logic.Scenariusz;
 
 import java.util.List;
@@ -66,5 +67,38 @@ public class SQCController {
                 wynik.size());
 
         return wynik;
+    }
+
+    /**
+     * Zlicza kroki scenariusza rozpoczynające się od słów kluczowych
+     * (IF, ELSE, FOR EACH), z uwzględnieniem wszystkich podkroków.
+     *
+     * @param scenariusz scenariusz przekazany w formacie JSON
+     * @return obiekt JSON z liczbą kroków ze słowami kluczowymi
+     */
+    @PostMapping(value = "/kroki/slowa-kluczowe",
+            consumes = "application/json",
+            produces = "application/json")
+    public Map<String, Integer> policzKrokiZeSlowamiKluczowymi(
+            @RequestBody Scenariusz scenariusz) {
+
+        logger.info("POST /api/kroki/slowa-kluczowe - analiza scenariusza: {}",
+                scenariusz.getTytul());
+
+        logger.debug("Liczba glownych krokow na wejsciu: {}",
+                scenariusz.getKroki().size());
+
+        LicznikKrokowZeSlowamiKluczowymi licznik =
+                new LicznikKrokowZeSlowamiKluczowymi();
+
+        scenariusz.akceptuj(licznik);
+
+        int wynik = licznik.getLiczbaKrokow();
+
+        logger.info("Zakonczono liczenie krokow ze slowami kluczowymi. Wynik: {}",
+                wynik);
+        logger.debug("Zwracany JSON: liczbaKrokowZeSlowamiKluczowymi={}", wynik);
+
+        return Map.of("liczbaKrokowZeSlowamiKluczowymi", wynik);
     }
 }

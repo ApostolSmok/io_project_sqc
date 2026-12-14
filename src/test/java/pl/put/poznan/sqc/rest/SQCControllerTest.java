@@ -74,4 +74,43 @@ class SQCControllerTest {
                 .andExpect(content().json(
                         "[\"Zapisano dane.\"]"));
     }
+
+    @Test
+    void zwracaLiczbeKrokowZeSlowamiKluczowymi() throws Exception {
+        String json = "{"
+                + "\"aktorzy\":[\"Bibliotekarz\"],"
+                + "\"aktorSystemowy\":\"System\","
+                + "\"kroki\":["
+                + "{\"tekst\":\"IF: Bibliotekarz podaje dane.\","
+                + "\"podkroki\":["
+                + "{\"tekst\":\"FOR EACH egzemplarz:\"}"
+                + "]},"
+                + "{\"tekst\":\"System zapisuje dane.\"}"
+                + "]}";
+
+        mockMvc.perform(post("/api/kroki/slowa-kluczowe")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+                .andExpect(status().isOk())
+                .andExpect(content().json(
+                        "{\"liczbaKrokowZeSlowamiKluczowymi\":2}"));
+    }
+
+    @Test
+    void zwracaZeroDlaScenariuszaBezSlowKluczowych() throws Exception {
+        String json = "{"
+                + "\"aktorzy\":[\"Bibliotekarz\"],"
+                + "\"aktorSystemowy\":\"System\","
+                + "\"kroki\":["
+                + "{\"tekst\":\"Bibliotekarz dodaje ksiazke.\"},"
+                + "{\"tekst\":\"System wyswietla formularz.\"}"
+                + "]}";
+
+        mockMvc.perform(post("/api/kroki/slowa-kluczowe")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+                .andExpect(status().isOk())
+                .andExpect(content().json(
+                        "{\"liczbaKrokowZeSlowamiKluczowymi\":0}"));
+    }
 }
