@@ -4,10 +4,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 class SQCControllerTest {
 
@@ -112,5 +112,25 @@ class SQCControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().json(
                         "{\"liczbaKrokowZeSlowamiKluczowymi\":0}"));
+    }
+    
+    @Test
+    void zwracaLiczbeWszystkichKrokow() throws Exception {
+        String json = "{"
+                + "\"aktorzy\":[\"Bibliotekarz\"],"
+                + "\"aktorSystemowy\":\"System\","
+                + "\"kroki\":["
+                + "{\"tekst\":\"Bibliotekarz dodaje ksiazke.\"},"
+                + "{\"tekst\":\"IF: Bibliotekarz dodaje egzemplarze.\","
+                + "\"podkroki\":["
+                + "{\"tekst\":\"System zapisuje dane.\"}"
+                + "]}"
+                + "]}";
+
+        mockMvc.perform(post("/api/kroki/liczba")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+                .andExpect(status().isOk())
+                .andExpect(content().json("{\"liczbaKrokow\":3}"));
     }
 }
